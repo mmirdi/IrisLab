@@ -1,0 +1,13 @@
+feature,statistic,setosa,versicolor,virginica
+sepal length (cm),min,4.3,5.0,4.9
+sepal length (cm),mean,4.985,5.93,6.61
+sepal length (cm),max,5.7,7.0,7.9
+sepal width (cm),min,2.3,2.0,2.2
+sepal width (cm),mean,3.415,2.75,2.98
+sepal width (cm),max,4.4,3.4,3.8
+petal length (cm),min,1.1,3.0,4.5
+petal length (cm),mean,1.4775,4.2525,5.58
+petal length (cm),max,1.9,5.1,6.9
+petal width (cm),min,0.1,1.0,1.5
+petal width (cm),mean,0.255,1.32,2.04
+petal width (cm),max,0.6,1.8,2.5

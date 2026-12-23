@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>IrisLab · Ирисы Фишера</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#faf9f5;color:#303932;font:16px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+main{max-width:1210px;margin:auto;padding:0 4% 42px}header,footer,.row{display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap}
+header{padding:18px 0;border-bottom:1px solid #d4d9cf}b.brand{font:italic 32px Georgia;color:#355249;letter-spacing:-1px}
+small,.sub,footer{font-size:14px;color:#535e57}button,select,input{font:inherit;color:inherit;cursor:pointer}
+select{background:transparent;border:none;border-bottom:1px solid #71807a;padding:5px 0;max-width:100%}
+h1,h2,h3,p{margin:0;font-weight:400}h1,h2,h3{font-family:Georgia,"Times New Roman",serif;line-height:1.1}
+h1{font-size:clamp(36px,4.3vw,62px);letter-spacing:-1.6px;margin:26px 0 24px}
+h2{font-size:31px;letter-spacing:-.7px}h3{font-size:clamp(36px,4vw,58px);font-style:italic;letter-spacing:-1.2px;margin:10px 0 9px}
+.grid{display:grid;grid-template-columns:42% 1fr;gap:24px}
+form,.answer{border-radius:24px;padding:27px 30px}form{background:#e5ede4}label,.sub{display:block}label{font-size:14px;color:#48584f}
+fieldset{border:0;margin:18px 0 0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:14px;min-width:0}
+legend{font-size:17px;font-weight:600;padding:0;margin:0 0 6px}
+input{background:#ffffffe8;width:100%;cursor:text;padding:9px 12px;border:1px solid #c6d3c9;border-radius:10px;font-size:19px;margin-top:4px;font-variant-numeric:tabular-nums}
+button{border:0;border-radius:24px;padding:12px;background:#335747;color:white;width:100%;margin-top:20px;font-weight:550}
+button:hover{background:#224433}button:focus-visible,select:focus-visible,input:focus{outline:3px solid #8965a7;outline-offset:2px}
+.answer{background:#eae6f3;position:relative;overflow:hidden;isolation:isolate;display:flex;flex-direction:column;justify-content:center;color:#38344b}
+.answer img{position:absolute;z-index:-1;width:45%;height:96%;object-fit:contain;right:-1%;bottom:-2%;object-position:bottom center}
+.summary{width:60%}.summary p{font-size:16px}.summary .sub{color:#635a72}.vote{display:flex;gap:5px;margin:19px 0 12px}.vote i{display:block;height:10px;border-radius:3px;flex:1}
+#votes{font-size:15px}#ref{margin-top:16px;font-size:14px;color:#5e536d}
+#error{color:#84283b;padding-top:8px}#error:empty{display:none}
+.lower{margin:30px 0 22px;padding-top:24px;border-top:1px solid #d4d9cf}
+.lower p{margin:9px 0 12px;color:#58625a;font-size:15px}
+svg{width:100%;height:auto;display:block}table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}
+td,th{text-align:right;padding:9px 6px;border-bottom:1px solid #dfdfd9}th{font-weight:500;color:#566158;font-size:14px}td:first-child,th:first-child{text-align:left}td:nth-child(2),th:nth-child(2){text-align:left}
+.dot{width:10px;height:10px;margin-right:6px;border-radius:50%;display:inline-block}.key{font-size:13px;display:flex;gap:12px;flex-wrap:wrap}
+details{margin-bottom:23px;border-top:1px solid #d4d9cf;padding-top:18px}summary{cursor:pointer;color:#365646;font-weight:550}details p{margin-top:12px;max-width:72ch}
+footer{border-top:1px solid #d4d9cf;padding-top:16px}a{color:inherit}
+@media(max-width:875px){.grid{grid-template-columns:1fr}.answer{min-height:325px}.lower{gap:35px}.summary{width:63%}form,.answer{padding:22px}header{gap:7px}header small{display:none}h1{margin:22px 0}.answer img{width:40%}h2{font-size:27px}}
+@media(max-width:490px){select{font-size:14px;max-width:195px}.summary{width:77%}.answer img{width:36%;height:60%;right:-4%}.answer{min-height:275px}h3{font-size:34px}td,th{padding:9px 3px;font-size:13px}h1{font-size:36px}.key{gap:7px}.summary p{font-size:15px}}
+</style>
+<main>
+<header><b class="brand">IrisLab</b><small>Ирисы Фишера &nbsp; / &nbsp; Метод ближайших соседей</small>
+<select id="sample" aria-label="Выбрать пример"><option value="">Свои измерения</option></select></header>
+<h1>Какой это вид ириса?</h1>
+<div class="grid">
+<form id="form" novalidate>
+<div class="row"><h2>Размеры цветка</h2><small>в сантиметрах</small></div>
+<fieldset><legend>Чашелистик</legend><label>Длина<input inputmode="decimal" aria-label="Длина чашелистика"></label><label>Ширина<input inputmode="decimal" aria-label="Ширина чашелистика"></label></fieldset>
+<fieldset><legend>Лепесток</legend><label>Длина<input inputmode="decimal" aria-label="Длина лепестка"></label><label>Ширина<input inputmode="decimal" aria-label="Ширина лепестка"></label></fieldset>
+<p id="error" role="alert"></p>
+<button>Определить вид →</button>
+</form>
+<section class="answer" aria-live="polite">
+<img src="iris.png" alt="">
+<div class="summary"><div class="sub" id="label">Прогноз модели</div>
+<h3 id="name"></h3><p id="lead"></p><div class="vote" id="bar"></div><p id="votes"></p><p id="ref"></p></div>
+</section>
+</div>
+<div class="grid lower" id="details">
+<section><h2>Размеры лепестка</h2><p>Звезда показывает ваш цветок. В кружках — его соседи по всем четырём измерениям.</p>
+<svg id="plot" viewBox="0 0 450 225" role="img" aria-label="Длина и ширина лепестка в сантиметрах"></svg><div class="key" id="key"></div></section>
+<section><h2>Пять ближайших соседей</h2><p>Чем меньше расстояние, тем ближе размеры цветков.</p>
+<table><thead><tr><th>№</th><th>Вид ириса</th><th>Расстояние, см</th><th>Голос</th></tr></thead><tbody id="rows"></tbody></table>
+<p id="explain"></p></section>
+</div>
+<details><summary>Как получается прогноз?</summary><p>Программа сравнивает введённые значения с измерениями 120 ирисов. Для каждого цветка она находит четыре разности, возводит их в квадрат, складывает и извлекает квадратный корень. Это евклидово расстояние.</p><p>Пять ближайших цветков получают по одному голосу. Побеждает вид с наибольшим числом голосов. При равенстве голосов выбирается первый вид по алфавиту. Число голосов показывает согласие соседей, а не вероятность правильного ответа.</p><p>Модель знает только три вида. Для другого растения или размеров за пределами выборки прогноз может оказаться неверным. Рисунок ириса служит иллюстрацией.</p></details>
+<footer><span>Диана Миронова · 3ПИ-1-24 · КГЭУ</span><span>Данные — <a href="https://archive.ics.uci.edu/dataset/53/iris">Fisher, Iris</a> · scikit-learn</span></footer>
+</main>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</html>

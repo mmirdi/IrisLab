@@ -1,7 +1,7 @@
 const byId = id => document.getElementById(id);
 const fields = [...document.querySelectorAll('input')];
 const sample = byId('sample');
-const colors = {setosa:'#367965', versicolor:'#b25c39', virginica:'#72609c'};
+const colors = {setosa:'#00877a', versicolor:'#d46923', virginica:'#6546cc'};
 const species = Object.keys(colors);
 const dot = s => '<span class="dot" style="background:'+colors[s]+'"></span>';
 const number = x => x.toFixed(3).replace('.', ',');
@@ -26,10 +26,10 @@ function predict(x) {
 function draw(x, near) {
     const xmax = Math.max(8, Math.ceil(x[2]*1.08)), ymax = Math.max(3, Math.ceil(x[3]*1.1));
     const X = n => 35 + n*400/xmax, Y = n => 193 - n*166/ymax;
-    let svg = '<g font-size="12" fill="#525c54"><text x="10" y="13">Ширина, см</text><text x="367" y="221">Длина, см</text>';
+    let svg = '<g font-size="11" fill="#595971"><text x="10" y="13">Ширина, см</text><text x="367" y="221">Длина, см</text>';
     for(let i=0;i<=6;i++){
         const v=i*ymax/6, y=Y(v);
-        svg += '<path d="M35 '+y+' H435" stroke="#dedfd7"/><text x="29" y="'+(y+4)+'" text-anchor="end">'+v.toFixed(1).replace('.',',')+'</text>';
+        svg += '<path d="M35 '+y+' H435" stroke="#e3e2ef"/><text x="29" y="'+(y+4)+'" text-anchor="end">'+v.toFixed(1).replace('.',',')+'</text>';
     }
     for(let i=0;i<4;i++){
         const v=i*xmax/4;
@@ -63,15 +63,15 @@ function show(){
     const {near,votes,order,winner}=predict(x);
     byId('label').textContent='Прогноз модели';
     byId('name').textContent='Iris '+winner;
-    byId('lead').textContent=votes[winner]===votes[order[1]]?'Голоса разделились поровну. Выбор по алфавиту.':'За этот вид — '+votes[winner]+' из 5 соседей';
+    byId('lead').textContent=votes[winner]===votes[order[1]]?'Голоса разделились поровну. Выбор по алфавиту.':'К этому виду относятся '+votes[winner]+' из 5 соседей';
     byId('bar').innerHTML=order.map(s=>('<i style="background:'+colors[s]+'"></i>').repeat(votes[s])).join('');
-    byId('votes').innerHTML=order.filter(s=>votes[s]).map(s=>dot(s)+s+' · '+votes[s]).join('<br>');
+    byId('votes').innerHTML=order.filter(s=>votes[s]).map(s=>'<span>'+dot(s)+s+' · '+votes[s]+'</span>').join('');
     const example=test.find(r=>r[0]===Number(sample.value));
-    if(example) byId('ref').textContent='В таблице для № '+example[0]+' указан вид '+example[5]+'.';
+    if(example) byId('ref').textContent='В исходных данных для № '+example[0]+' указан вид '+example[5]+'.';
     if(x.some((v,i)=> v<Math.min(...train.map(r=>r[i+1])) || v>Math.max(...train.map(r=>r[i+1]))))
-        byId('ref').textContent+=' Есть размеры за пределами обучающей выборки.';
-    byId('rows').innerHTML=near.map(r=>'<tr><td>'+r.id+'</td><td>'+dot(r.kind)+r.kind+'</td><td>'+number(r.d)+'</td><td>+1</td></tr>').join('');
-    byId('explain').textContent=near[0].kind===winner?'Ближайший сосед относится к предсказанному виду.':'Ближе всех '+near[0].kind+', но по числу голосов выбран вид '+winner+'.';
+        byId('ref').textContent+=' Некоторые значения выходят за пределы обучающей выборки.';
+    byId('rows').innerHTML=near.map(r=>'<tr><td>'+r.id+'</td><td>'+dot(r.kind)+r.kind+'</td><td>'+number(r.d)+'</td></tr>').join('');
+    byId('explain').textContent=votes[winner]===votes[order[1]] ? 'Два вида получили по два голоса. Первым по алфавиту идёт '+winner+'.' : near[0].kind===winner?'Ближайший сосед относится к предсказанному виду.':'Ближайший сосед № '+near[0].id+' относится к виду '+near[0].kind+'. Больше голосов у '+winner+'.';
     byId('details').style.display='';
     draw(x,near);
 }
